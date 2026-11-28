@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Astigmatism Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#151719;--card:#1e2124;--line:#363b40;--txt:#e6e8ea;--mute:#9097a0;--y:#f0b400;--a:#b9bec4}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 50% 0,#3a3320 0,transparent 55%),var(--bg);min-height:100vh;padding:16px}
+.wrap{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 4px}
+h1{margin:0;font-size:27px;font-weight:800;letter-spacing:-.01em;line-height:1.05}
+.tag{font:400 11px 'JetBrains Mono',monospace;color:var(--y);border:1px solid var(--y);border-radius:99px;padding:4px 10px;text-align:center}
+.sub{margin:0 2px 14px;font:400 11px 'JetBrains Mono',monospace;color:var(--mute);letter-spacing:.04em}
+.pre{display:flex;flex-wrap:wrap;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px}
+.pre button{flex:1 1 30%;appearance:none;border:0;background:#2a2e32;color:var(--a);font:700 12.5px 'Inter',sans-serif;padding:10px 6px;border-radius:12px;cursor:pointer;line-height:1.2}
+.pre button.on{background:var(--y);color:#17140a}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.panel{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.title{font:700 13px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--y);text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 6px;font:400 12px 'JetBrains Mono',monospace;color:var(--mute)}
+.chips b{color:var(--txt)}
+.dia{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.h{font:400 11px 'JetBrains Mono',monospace;color:var(--mute);letter-spacing:.08em;margin:10px 0 2px}
+svg{display:block;width:100%;height:auto;overflow:hidden}
+.flow{stroke-dasharray:7 9;animation:flow .9s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-16}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.lab{font:400 9.5px 'JetBrains Mono',monospace;fill:var(--mute)}
+.status{margin:6px 0 2px;font:700 13px 'JetBrains Mono',monospace;color:#ff8a5c}
+.status.ok{color:var(--y)}
+.grp{margin-top:8px;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:#191c1f}
+.grp>b{font:700 11px 'JetBrains Mono',monospace;letter-spacing:.1em}
+.ctl{display:flex;align-items:center;gap:10px;margin:2px 0;font:400 12px 'JetBrains Mono',monospace;color:var(--mute)}
+.ctl label{width:56px;flex:none}
+.ctl input{flex:1;min-width:0;accent-color:var(--y);height:28px}
+.ctl output{width:62px;text-align:right;color:var(--txt)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{appearance:none;border:1px solid var(--y);background:transparent;color:var(--y);font:700 13px 'Inter',sans-serif;padding:10px 12px;border-radius:12px;cursor:pointer}
+.btn.go{background:var(--y);color:#17140a}
+.view{display:flex;align-items:center;gap:14px;margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:#191c1f}
+.view .lab2{font:400 11px 'JetBrains Mono',monospace;color:var(--mute);width:84px;flex:none}
+.view svg{width:160px;flex:none;margin:0 auto}
+.notes{margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:6px 14px;background:#191c1f}
+.notes p{margin:0;padding:10px 0;font-size:15px;line-height:1.5;color:#d3d6d9}
+.notes p+p{border-top:1px solid var(--line)}
+.n1{color:var(--a)}.n2{color:var(--y)}.n3{color:#ffd25e}
+.fine{margin:10px 2px 0;font-size:12px;color:var(--mute);line-height:1.45}
+.credit{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+.credit svg{width:34px;height:34px;flex:none}
+.credit span{font:700 18px 'Inter',sans-serif;letter-spacing:.01em}
+.who small{display:block;font:400 12px 'JetBrains Mono',monospace;color:var(--mute);margin-top:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Astigmatism<br>Simulator</h1><span class="tag">SPH · CYL<br>AXIS</span></header>
+  <p class="sub">HOW A CYLINDER LENS CORRECTS AN ASTIGMATIC EYE</p>
+
+  <div class="pre" id="pre">
+    <button data-p="0,-2,90">Simple<br>myopic</button>
+    <button data-p="2,-2,90">Simple<br>hyperopic</button>
+    <button data-p="-2,-2,90">Compound<br>myopic</button>
+    <button data-p="3,-2,90">Compound<br>hyperopic</button>
+    <button data-p="1,-3,90">Mixed</button>
+    <button data-p="-1,-1.5,45">Oblique<br>axis 45°</button>
+  </div>
+
+  <div class="panel">
+    <div class="title" id="ttl"></div>
+    <div class="chips" id="chips"></div>
+
+    <div class="h">SIDE VIEW · TWO MERIDIANS OF THE EYE</div>
+    <div class="dia">
+      <svg viewBox="0 0 600 300" role="img" aria-label="Eye with two principal meridians focusing at different distances, with a cylinder lens in front">
+        <defs><pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#25292d" stroke-width="1"/></pattern></defs>
+        <rect width="600" height="300" fill="url(#g)"/>
+        <line x1="0" y1="150" x2="600" y2="150" stroke="#4a5158" stroke-dasharray="5 5"/>
+        <ellipse cx="430" cy="150" rx="110" ry="92" fill="#1a1d20" stroke="#6b737b" stroke-width="3"/>
+        <path d="M321 108 Q306 150 321 192" fill="none" stroke="#d6dadd" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="342" cy="150" rx="7" ry="26" fill="#b9bec4" fill-opacity=".3" stroke="#b9bec4"/>
+        <path d="M510 85 A110 92 0 0 1 510 215" fill="none" stroke="#ffd25e" stroke-width="4"/>
+        <g id="scene"></g>
+        <text class="lab" x="12" y="24">DISTANT OBJECT RAYS</text>
+        <text class="lab" x="538" y="76" text-anchor="end" style="fill:#ffd25e">RETINA</text>
+        <circle cx="16" cy="276" r="5" fill="#b9bec4"/><text class="lab" x="26" y="279" style="fill:#b9bec4">MERIDIAN A (at the eye's axis)</text>
+        <circle cx="266" cy="276" r="5" fill="#f0b400"/><text class="lab" x="276" y="279" style="fill:#f0b400">MERIDIAN B (90° away)</text>
+      </svg>
+    </div>
+    <div class="status" id="st"></div>
+
+    <div class="h">ANGLES · AXIS PROTRACTOR AND CYLINDER LENS</div>
+    <div class="dia">
+      <svg viewBox="0 0 600 220" role="img" aria-label="Protractor showing the eye axis and lens axis, and the front of the cylinder lens">
+        <g id="prot"></g>
+      </svg>
+    </div>
+
+    <div class="grp"><b style="color:var(--y)">EYE (the error to correct)</b>
+      <div id="eyeCtl"></div></div>
+    <div class="grp"><b style="color:var(--a)">CORRECTING LENS</b>
+      <div id="lensCtl"></div></div>
+    <div class="btns">
+      <button class="btn go" id="fit">Fit the correct lens</button>
+      <button class="btn" id="sph">Best sphere only</button>
+      <button class="btn" id="clr">Clear lens</button>
+    </div>
+
+    <div class="view"><div class="lab2">PATIENT VIEW<br>(fan chart)</div>
+      <svg viewBox="0 0 200 200" role="img" aria-label="Astigmatic fan chart: lines in some directions look sharper than others"><defs id="fdefs"></defs><circle cx="100" cy="100" r="96" fill="#101214"/><g id="fan"></g></svg>
+    </div>
+
+    <div class="notes">
+      <p><b class="n1">1. Two focal lines, not one point:</b> an astigmatic eye has different power in different meridians, so the meridians focus at different distances.</p>
+      <p><b class="n2">2. A cylinder lens works in one direction:</b> it has no power along its axis and full power 90° away, so its axis must match the eye's axis.</p>
+      <p><b class="n3">3. A sphere alone can't fix it:</b> try "Best sphere only" or turn the lens axis off by 15° and watch some fan lines stay blurred.</p>
+    </div>
+    <p class="fine">Simplified teaching model: thin lenses, minus-cylinder notation, the eye's error written as the prescription that corrects it, no accommodation, sizes exaggerated. Axis is shown in degrees 0 to 180 from the right-hand side. For learning only, not for diagnosis or prescribing.</p>
+  </div>
+
+  <div class="credit">
+    <svg viewBox="0 0 24 24" aria-label="LinkedIn"><rect width="24" height="24" rx="4" fill="#0A66C2"/><path fill="#fff" d="M5.2 9.4h2.9V19H5.2zM6.65 4.9a1.7 1.7 0 110 3.4 1.7 1.7 0 010-3.4zM10 9.4h2.8v1.3c.4-.8 1.4-1.5 2.9-1.5 3 0 3.6 2 3.6 4.5V19h-2.9v-4.6c0-1.1 0-2.5-1.5-2.5s-1.8 1.2-1.8 2.4V19H10z"/></svg>
+    <div class="who"><span>Sayuuti Muhammad</span><small>Optometry Student | AI &amp; HealthTech</small></div>
+  </div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)},Xl=190,Xe=320,Xr=540,Fr=220,RAD=Math.PI/180;
+var rows=[['s','SPH',-6,6,0.25],['c','CYL',-4,0,0.25],['a','AXIS',0,180,5]];
+['e','l'].forEach(function(p){
+ $(p==='e'?'eyeCtl':'lensCtl').innerHTML=rows.map(function(r){
+  return '<div class="ctl"><label for="'+p+r[0]+'">'+r[1]+'</label><input type="range" id="'+p+r[0]+'" min="'+r[2]+'" max="'+r[3]+'" step="'+r[4]+'" value="'+(r[0]==='a'?90:0)+'"><output id="o'+p+r[0]+'"></output></div>'}).join('');
+});
+function v(id){return +$(id).value}
+function sg(x){return x>0.004?'+':x<-0.004?'−':''}
+function fm(x){return sg(x)+Math.abs(x).toFixed(2)}
+function Pm(S,C,A,t){var s=Math.sin((t-A)*RAD);return S+C*s*s}
+function eyeP(t){return Pm(v('es'),v('ec'),v('ea'),t)}
+function lensP(t){return Pm(v('ls'),v('lc'),v('la'),t)}
+function cls(p,q){
+ var e=0.125,a=p>e?1:p<-e?-1:0,b=q>e?1:q<-e?-1:0;
+ if(!a&&!b)return 'none';
+ if(Math.abs(p-q)<e)return (a>0?'hyperopia':'myopia')+' (no astigmatism)';
+ if(a*b<0)return 'mixed astigmatism';
+ if(!a||!b)return 'simple '+((a+b)>0?'hyperopic':'myopic')+' astigmatism';
+ return 'compound '+(a>0?'hyperopic':'myopic')+' astigmatism';
+}
+function ln(cx,cy,r,deg){return {x:cx+r*Math.cos(deg*RAD),y:cy-r*Math.sin(deg*RAD)}}
+function render(){
+ var A=v('ea'),LA=v('la'),th=[A,A+90],cols=['#b9bec4','#f0b400'],h='',rn=[],i;
+ for(i=0;i<2;i++)rn.push(eyeP(th[i])-lensP(th[i]));
+ /* side view */
+ [-55,55].forEach(function(d){
+  for(i=0;i<2;i++){
+   var Ft=Fr/(1-rn[i]/25),Lc=lensP(th[i])/5250,d1=d*(1-(Xe-Xl)*Lc),yr=d1*(1-Fr/Ft);
+   h+='<path class="flow" d="M10 '+(150+d)+' L'+Xl+' '+(150+d)+' L'+Xe+' '+(150+d1)+' L'+Xr+' '+(150+yr)+'" stroke="'+cols[i]+'" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="'+(i?1:.85)+'"/>';
+   if(Ft>Fr+2)h+='<path d="M'+Xr+' '+(150+yr)+' L'+(Xe+Ft)+' 150" stroke="'+cols[i]+'" stroke-opacity=".4" stroke-dasharray="3 5" fill="none"/>';
+  }
+ });
+ for(i=0;i<2;i++){
+  var F=Fr/(1-rn[i]/25),fx=Xe+F,ok=Math.abs(rn[i])<0.2;
+  if(!ok&&fx<592)h+='<circle cx="'+fx+'" cy="150" r="6" fill="none" stroke="'+cols[i]+'" stroke-width="2.5"/><text class="lab" x="'+Math.min(fx,568)+'" y="'+(i?178:128)+'" text-anchor="middle" style="fill:'+cols[i]+'">'+(i?'B':'A')+'</text>';
+  var y1=(1-Fr/F)*55;
+  h+='<line x1="'+(Xr+(i?5:-5))+'" y1="'+(150-Math.abs(y1)-3)+'" x2="'+(Xr+(i?5:-5))+'" y2="'+(150+Math.abs(y1)+3)+'" stroke="'+cols[i]+'" stroke-width="5" stroke-linecap="round"/>';
+ }
+ h+='<ellipse cx="'+Xl+'" cy="150" rx="13" ry="82" fill="#f0b400" fill-opacity=".14" stroke="#f0b400" stroke-width="3"/><text class="lab" x="'+Xl+'" y="52" text-anchor="middle" style="fill:#f0b400">CYLINDER LENS</text>';
+ $('scene').innerHTML=h;
+
+ /* protractor + lens front */
+ var cx=180,cy=190,r=150,p='<path d="M'+(cx-r)+' '+cy+' A'+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy+'" fill="#1a1d20" stroke="#6b737b" stroke-width="2"/>';
+ for(var k=0;k<=180;k+=10){var o=ln(cx,cy,r,k),n=ln(cx,cy,r-(k%45?8:16),k);p+='<line x1="'+o.x+'" y1="'+o.y+'" x2="'+n.x+'" y2="'+n.y+'" stroke="#6b737b"/>';if(k%45===0){var t=ln(cx,cy,r+13,k);p+='<text class="lab" x="'+t.x+'" y="'+(t.y+3)+'" text-anchor="middle">'+k+'°</text>'}}
+ var ea=ln(cx,cy,r-4,A),la=ln(cx,cy,r-26,LA);
+ p+='<line x1="'+cx+'" y1="'+cy+'" x2="'+ea.x+'" y2="'+ea.y+'" stroke="#f0b400" stroke-width="4" stroke-linecap="round"/>';
+ p+='<line x1="'+cx+'" y1="'+cy+'" x2="'+la.x+'" y2="'+la.y+'" stroke="#e6e8ea" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/><circle cx="'+cx+'" cy="'+cy+'" r="5" fill="#e6e8ea"/>';
+ p+='<text class="lab" x="'+cx+'" y="212" text-anchor="middle"><tspan style="fill:#f0b400">EYE AXIS '+A+'°</tspan>   <tspan style="fill:#e6e8ea">LENS AXIS '+LA+'°</tspan></text>';
+ var Cx=470,Cy=108,Rr=70,cyl=v('lc');
+ p+='<defs><clipPath id="cc"><circle cx="'+Cx+'" cy="'+Cy+'" r="'+Rr+'"/></clipPath></defs><circle cx="'+Cx+'" cy="'+Cy+'" r="'+Rr+'" fill="#b9bec4" fill-opacity=".14" stroke="#b9bec4" stroke-width="3"/>';
+ if(cyl<-0.001){
+  p+='<g clip-path="url(#cc)" transform="rotate('+(-LA)+' '+Cx+' '+Cy+')">';
+  for(k=-60;k<=60;k+=20)p+='<line x1="'+(Cx-Rr)+'" y1="'+(Cy+k)+'" x2="'+(Cx+Rr)+'" y2="'+(Cy+k)+'" stroke="#e6e8ea" stroke-opacity=".5"/>';
+  p+='</g><g transform="rotate('+(-LA)+' '+Cx+' '+Cy+')"><path d="M'+Cx+' '+(Cy-46)+' L'+Cx+' '+(Cy+46)+' M'+(Cx-6)+' '+(Cy-38)+' L'+Cx+' '+(Cy-46)+' L'+(Cx+6)+' '+(Cy-38)+' M'+(Cx-6)+' '+(Cy+38)+' L'+Cx+' '+(Cy+46)+' L'+(Cx+6)+' '+(Cy+38)+'" stroke="#f0b400" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>';
+  p+='<text class="lab" x="'+Cx+'" y="206" text-anchor="middle"><tspan style="fill:#e6e8ea">white lines = axis (no power)</tspan></text><text class="lab" x="'+Cx+'" y="196" text-anchor="middle" style="fill:#f0b400">yellow arrow = power direction</text>';
+ }else p+='<text class="lab" x="'+Cx+'" y="'+(Cy+4)+'" text-anchor="middle">SPHERE ONLY</text><text class="lab" x="'+Cx+'" y="206" text-anchor="middle">no cylinder, no axis</text>';
+ $('prot').innerHTML=p;
+
+ /* fan chart */
+ var fd='',fl='';
+ for(k=0;k<180;k+=15){
+  var pe=eyeP(k+90)-lensP(k+90),sd=Math.min(Math.abs(pe)*1.8,7).toFixed(2),a1=ln(100,100,86,k),a2=ln(100,100,86,k+180);
+  fd+='<filter id="f'+k+'" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><feGaussianBlur stdDeviation="'+sd+'"/></filter>';
+  fl+='<line x1="'+a1.x+'" y1="'+a1.y+'" x2="'+a2.x+'" y2="'+a2.y+'" stroke="#f0f1f2" stroke-width="3" filter="url(#f'+k+')"/>';
+ }
+ $('fdefs').innerHTML=fd;$('fan').innerHTML=fl;
+
+ /* text */
+ ['e','l'].forEach(function(q){['s','c','a'].forEach(function(z){var x=v(q+z);$('o'+q+z).textContent=z==='a'?x+'°':fm(x)})});
+ var S=v('es'),C=v('ec'),LS=v('ls'),LC=v('lc'),ec=cls(S,S+C);
+ $('ttl').textContent=ec==='none'?'Normal eye':ec;
+ $('chips').innerHTML='<span>Eye Rx <b>'+fm(S)+' / '+fm(C)+' × '+A+'°</b></span><span>Lens Rx <b>'+fm(LS)+' / '+fm(LC)+' × '+LA+'°</b></span>';
+ var both=Math.abs(rn[0])<0.2&&Math.abs(rn[1])<0.2,st=$('st');
+ st.className='status'+(both?' ok':'');
+ st.textContent=both?'SHARP: both meridians focus on the retina':'BLURRED: residual '+(cls(rn[0],rn[1])==='none'?'small error':cls(rn[0],rn[1]));
+}
+function set(id,x){$(id).value=x}
+$('pre').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ var q=b.dataset.p.split(',');set('es',q[0]);set('ec',q[1]);set('ea',q[2]);set('ls',0);set('lc',0);set('la',q[2]);
+ [].forEach.call(document.querySelectorAll('#pre button'),function(x){x.classList.toggle('on',x===b)});render();
+});
+['es','ec','ea','ls','lc','la'].forEach(function(id){$(id).addEventListener('input',render)});
+$('fit').addEventListener('click',function(){set('ls',v('es'));set('lc',v('ec'));set('la',v('ea'));render()});
+$('sph').addEventListener('click',function(){set('ls',Math.round((v('es')+v('ec')/2)*4)/4);set('lc',0);render()});
+$('clr').addEventListener('click',function(){set('ls',0);set('lc',0);render()});
+document.querySelector('#pre button').click();
+</script>
+</body>
+</html>
