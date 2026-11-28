@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Light Behaves in Lenses</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#02061a;--card:#050b24;--line:#16264d;--txt:#dbe7ff;--mute:#7f93bd;--c:#00d1f0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 50% 0,#06324a 0,transparent 55%),var(--bg);min-height:100vh;padding:16px}
+.wrap{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 14px}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em}
+.tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--c);border:1px solid var(--c);border-radius:99px;padding:4px 10px;white-space:nowrap;transition:color .3s,border-color .3s}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px}
+.tab{appearance:none;border:0;background:transparent;color:var(--mute);font:700 14px 'Inter',sans-serif;padding:12px 4px;border-radius:13px;cursor:pointer;line-height:1.2}
+.tab small{display:block;font:400 10px 'JetBrains Mono',monospace;margin-top:3px;opacity:.8}
+.tab:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.tab.on{color:#02061a;background:var(--c)}
+.panel{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.title{font:700 13px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--c);text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 6px;font:400 12px 'JetBrains Mono',monospace;color:var(--mute)}
+.chips b{color:var(--txt);font-weight:700}
+.chips b.p{color:var(--c)}
+.dia{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+svg{display:block;width:100%;height:auto;overflow:hidden}
+.flow{stroke-dasharray:7 9;animation:flow .9s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-16}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.lab{font:400 9.5px 'JetBrains Mono',monospace;fill:var(--mute)}
+.ctl{display:flex;align-items:center;gap:12px;margin:8px 0 4px;font:400 12px 'JetBrains Mono',monospace;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--c);height:28px}
+.ctl input:disabled{opacity:.3}
+.notes{margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:6px 14px;background:#040a20}
+.notes p{margin:0;padding:10px 0;font-size:15px;line-height:1.5;color:#c9d6f2}
+.notes p+p{border-top:1px solid var(--line)}
+.notes b{font-weight:700}
+.n1{color:#00d1f0}.n2{color:#b892ff}.n3{color:#f5a623}
+.credit{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+.credit svg{width:34px;height:34px;flex:none}
+.credit span{font:700 18px 'Inter',sans-serif;letter-spacing:.01em}
+.who small{display:block;font:400 12px 'JetBrains Mono',monospace;color:var(--mute);margin-top:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Light &amp; Lenses</h1><span class="tag" id="tag">RAY TRACE</span></header>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab on" role="tab" data-k="convex">Convex<small>plus lens</small></button>
+    <button class="tab" role="tab" data-k="concave">Concave<small>minus lens</small></button>
+    <button class="tab" role="tab" data-k="plano">Plano<small>zero power</small></button>
+  </div>
+
+  <div class="panel">
+    <div class="title" id="ttl"></div>
+    <div class="chips" id="chips"></div>
+    <div class="dia">
+      <svg viewBox="0 0 600 300" role="img" aria-label="Ray diagram of parallel light passing through the selected lens">
+        <defs><pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#0e1a3a" stroke-width="1"/></pattern></defs>
+        <rect width="600" height="300" fill="url(#g)"/>
+        <line x1="0" y1="150" x2="600" y2="150" stroke="#2a3b66" stroke-dasharray="5 5"/>
+        <g id="scene"></g>
+      </svg>
+    </div>
+    <div class="ctl" id="ctl"><span>POWER</span><input type="range" id="pw" min="1" max="4" step="0.25" value="2.5" aria-label="Lens power in dioptres"><span id="pv"></span></div>
+    <div class="notes" id="notes"></div>
+  </div>
+  <div class="credit">
+    <svg viewBox="0 0 24 24" aria-label="LinkedIn"><rect width="24" height="24" rx="4" fill="#0A66C2"/><path fill="#fff" d="M5.2 9.4h2.9V19H5.2zM6.65 4.9a1.7 1.7 0 110 3.4 1.7 1.7 0 010-3.4zM10 9.4h2.8v1.3c.4-.8 1.4-1.5 2.9-1.5 3 0 3.6 2 3.6 4.5V19h-2.9v-4.6c0-1.1 0-2.5-1.5-2.5s-1.8 1.2-1.8 2.4V19H10z"/></svg>
+    <div class="who"><span>Sayuuti Muhammad</span><small>Optometry Student | AI &amp; HealthTech</small></div>
+  </div>
+</div>
+
+<script>
+var T={
+ convex:{c:'#00d1f0',name:'Convex lens · converging',sign:1,
+  n:['<b class="n1">1. Parallel rays arrive:</b> light from a distant object enters the lens travelling side by side.',
+     '<b class="n2">2. Thick centre bends light inward:</b> each ray refracts toward the optical axis.',
+     '<b class="n3">3. Real focal point:</b> rays meet at one spot behind the lens. Used to correct hyperopia and in magnifiers.']},
+ concave:{c:'#b892ff',name:'Concave lens · diverging',sign:-1,
+  n:['<b class="n1">1. Parallel rays arrive:</b> the same side-by-side beam enters the lens.',
+     '<b class="n2">2. Thin centre spreads light outward:</b> each ray refracts away from the optical axis.',
+     '<b class="n3">3. Virtual focal point:</b> the spread rays look like they come from a point in front of the lens. Used to correct myopia.']},
+ plano:{c:'#f5a623',name:'Plano lens · flat surfaces',sign:0,
+  n:['<b class="n1">1. Parallel rays arrive:</b> the same beam meets a flat-faced, parallel-sided lens.',
+     '<b class="n2">2. No curvature, no bending:</b> both surfaces are flat, so the rays keep their direction.',
+     '<b class="n3">3. Zero power:</b> light leaves just as it came in. Used for protective and non-prescription lenses.']}
+};
+var cur='convex',H=[-80,-40,0,40,80],X=250;
+function render(){
+ var t=T[cur],P=+document.getElementById('pw').value,s=document.getElementById('scene'),h='',c=t.c;
+ document.documentElement.style.setProperty('--c',c);
+ var f=330/P;
+ H.forEach(function(d){
+  var y0=150+d,y2=y0;
+  if(t.sign>0)y2=y0-d*340/f; else if(t.sign<0)y2=y0+d*340/f;
+  h+='<path class="flow" d="M10 '+y0+' L'+X+' '+y0+'" stroke="#6fb2ff" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  h+='<path class="flow" d="M'+X+' '+y0+' L590 '+y2+'" stroke="'+c+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  if(t.sign<0&&d!==0)h+='<path d="M'+X+' '+y0+' L'+(X-f)+' 150" stroke="'+c+'" stroke-opacity=".45" stroke-dasharray="3 5" fill="none"/>';
+ });
+ if(t.sign>0){
+  h+='<path d="M'+X+' 60 Q'+(X+34)+' 150 '+X+' 240 Q'+(X-34)+' 150 '+X+' 60Z" fill="'+c+'" fill-opacity=".22" stroke="'+c+'" stroke-width="3"/>';
+  h+='<circle cx="'+(X+f)+'" cy="150" r="6" fill="#f5a623"/><text class="lab" x="'+(X+f)+'" y="178" text-anchor="middle" fill="#f5a623" style="fill:#f5a623">REAL FOCUS F</text>';
+  h+='<text class="lab" x="'+X+'" y="48" text-anchor="middle" style="fill:'+c+'">CONVEX</text>';
+ }else if(t.sign<0){
+  h+='<path d="M'+(X-18)+' 60 L'+(X+18)+' 60 Q'+(X+2)+' 150 '+(X+18)+' 240 L'+(X-18)+' 240 Q'+(X-34)+' 150 '+(X-18)+' 60Z" fill="'+c+'" fill-opacity=".25" stroke="'+c+'" stroke-width="3"/>';
+  if(X-f>14)h+='<circle cx="'+(X-f)+'" cy="150" r="6" fill="none" stroke="#f5a623" stroke-width="2.5"/><text class="lab" x="'+(X-f)+'" y="178" text-anchor="middle" style="fill:#f5a623">VIRTUAL F</text>';
+  h+='<text class="lab" x="'+X+'" y="48" text-anchor="middle" style="fill:'+c+'">CONCAVE</text>';
+ }else{
+  h+='<rect x="'+(X-14)+'" y="60" width="28" height="180" rx="2" fill="'+c+'" fill-opacity=".2" stroke="'+c+'" stroke-width="3"/>';
+  h+='<text class="lab" x="'+X+'" y="48" text-anchor="middle" style="fill:'+c+'">PLANO</text>';
+  h+='<text class="lab" x="440" y="178" text-anchor="middle" style="fill:'+c+'">NO BENDING</text>';
+ }
+ h+='<text class="lab" x="12" y="142">OPTICAL AXIS</text><text class="lab" x="12" y="30">INCOMING RAYS</text>';
+ s.innerHTML=h;
+ var pp=t.sign*P;
+ document.getElementById('ttl').textContent=t.name;
+ document.getElementById('tag').style.color=c;document.getElementById('tag').style.borderColor=c;
+ document.getElementById('pv').textContent=t.sign?((pp>0?'+':'−')+P.toFixed(2)+' D'):'0.00 D';
+ document.getElementById('pw').disabled=!t.sign;
+ var fl=t.sign?(100/P).toFixed(0)+' cm':'none';
+ document.getElementById('chips').innerHTML='<span>Power <b class="p">'+(t.sign?((pp>0?'+':'−')+P.toFixed(2)):'0.00')+' D</b></span><span>Focal length <b>'+fl+'</b></span><span>Rays <b>'+(t.sign>0?'converge':t.sign<0?'diverge':'straight')+'</b></span>';
+ document.getElementById('notes').innerHTML=t.n.map(function(x){return '<p>'+x+'</p>'}).join('');
+}
+document.getElementById('tabs').addEventListener('click',function(e){
+ var b=e.target.closest('.tab');if(!b)return;
+ cur=b.dataset.k;
+ [].forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.toggle('on',x===b)});
+ render();
+});
+document.getElementById('pw').addEventListener('input',render);
+render();
+</script>
+</body>
+</html>
