@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Accommodation and Age Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#02061a;--card:#050b24;--line:#16264d;--txt:#dbe7ff;--mute:#7f93bd;--c:#00d1f0;--p:#b892ff;--o:#f5a623}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 50% 0,#06324a 0,transparent 55%),var(--bg);min-height:100vh;padding:16px}
+.wrap{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 4px}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.05}
+.tag{font:400 11px 'JetBrains Mono',monospace;color:var(--c);border:1px solid var(--c);border-radius:99px;padding:4px 10px;text-align:center}
+.sub{margin:0 2px 14px;font:400 11px 'JetBrains Mono',monospace;color:var(--mute);letter-spacing:.04em}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:14px}
+.title{font:700 13px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--c);text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 6px;font:400 12px 'JetBrains Mono',monospace;color:var(--mute)}
+.chips b{color:var(--txt)}
+.dia{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+svg{display:block;width:100%;height:auto;overflow:hidden}
+.flow{stroke-dasharray:7 9;animation:flow .9s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-16}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.lab{font:400 9.5px 'JetBrains Mono',monospace;fill:var(--mute)}
+.status{margin:6px 0 2px;font:700 13px 'JetBrains Mono',monospace;color:var(--o)}
+.status.ok{color:var(--c)}
+.ctl{display:flex;align-items:center;gap:10px;margin:6px 0;font:400 12px 'JetBrains Mono',monospace;color:var(--mute)}
+.ctl label{width:70px;flex:none}
+.ctl input{flex:1;min-width:0;accent-color:var(--c);height:28px}
+.ctl output{width:96px;text-align:right;color:var(--txt)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.seg button{appearance:none;border:1px solid var(--line);background:transparent;color:var(--mute);font:700 13px 'Inter',sans-serif;padding:10px 4px;border-radius:12px;cursor:pointer;line-height:1.2}
+.seg button small{display:block;font:400 10px 'JetBrains Mono',monospace;margin-top:2px}
+.seg button.on{background:var(--c);color:#02061a;border-color:var(--c)}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.btns{display:flex;gap:8px;margin-top:8px}
+.btn{appearance:none;border:1px solid var(--p);background:transparent;color:var(--p);font:700 13px 'Inter',sans-serif;padding:10px 14px;border-radius:12px;cursor:pointer}
+.btn.go{background:var(--p);color:#02061a}
+.view{display:flex;align-items:center;gap:14px;margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:#040a20}
+.view .lab2{font:400 11px 'JetBrains Mono',monospace;color:var(--mute);width:84px;flex:none}
+.chart{flex:1;text-align:center;font:700 30px 'JetBrains Mono',monospace;letter-spacing:.16em;color:#fff;transition:filter .1s;white-space:nowrap;overflow:hidden}
+.res{margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:#040a20;font:400 12.5px 'JetBrains Mono',monospace;color:#c9d6f2;line-height:1.65}
+.res b{color:var(--o)}
+.res .big{display:block;margin-top:6px;font:700 15px 'Inter',sans-serif;color:var(--c)}
+.f{font:400 11.5px 'JetBrains Mono',monospace;color:var(--mute);line-height:1.7;margin-top:6px}
+.f b{color:var(--txt)}
+.notes{margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:6px 14px;background:#040a20}
+.notes p{margin:0;padding:10px 0;font-size:15px;line-height:1.5;color:#c9d6f2}
+.notes p+p{border-top:1px solid var(--line)}
+.n1{color:#00d1f0}.n2{color:#b892ff}.n3{color:#f5a623}
+.fine{margin:10px 2px 0;font-size:12px;color:var(--mute);line-height:1.45}
+.credit{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+.credit svg{width:34px;height:34px;flex:none}
+.credit span{font:700 18px 'Inter',sans-serif;letter-spacing:.01em}
+.who small{display:block;font:400 12px 'JetBrains Mono',monospace;color:var(--mute);margin-top:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Accommodation<br>&amp; Age Simulator</h1><span class="tag">HOFSTETTER<br>2 TESTS</span></header>
+  <p class="sub">CAN A PATIENT'S FOCUSING POWER REVEAL THEIR AGE?</p>
+
+  <div class="panel" style="margin-top:0">
+    <div class="title" id="ttl">Test 1 · push-up to blur</div>
+    <div class="seg two" id="meth"><button data-m="pu" class="on">Push-up<small>target moves in</small></button><button data-m="ml">Minus lens<small>target fixed at 40 cm</small></button></div>
+    <div class="chips" id="chips"></div>
+    <div class="dia">
+      <svg viewBox="0 0 600 270" role="img" aria-label="Eye focusing on a target that moves closer, with the lens thickening as it accommodates">
+        <defs><pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#0e1a3a" stroke-width="1"/></pattern></defs>
+        <rect width="600" height="270" fill="url(#g)"/>
+        <line x1="0" y1="140" x2="600" y2="140" stroke="#2a3b66" stroke-dasharray="5 5"/>
+        <ellipse cx="470" cy="140" rx="110" ry="88" fill="#07102e" stroke="#3a4f86" stroke-width="3"/>
+        <path d="M362 100 Q347 140 362 180" fill="none" stroke="#b8d4ff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M550 80 A110 88 0 0 1 550 200" fill="none" stroke="#f5a623" stroke-width="4"/>
+        <g id="scene"></g>
+        <text class="lab" x="582" y="70" text-anchor="end" style="fill:#f5a623">RETINA</text>
+      </svg>
+    </div>
+    <div class="status" id="st"></div>
+
+    <div class="ctl"><label for="age">Age</label><input type="range" id="age" min="8" max="70" step="1" value="45"><output id="ao"></output></div>
+    <div class="seg" id="seg">
+      <button data-k="min">Low<small>min curve</small></button>
+      <button data-k="avg" class="on">Average<small>avg curve</small></button>
+      <button data-k="max">High<small>max curve</small></button>
+    </div>
+    <div class="ctl" id="trow"><label for="tg">Target</label><input type="range" id="tg" min="1" max="25" step="any" value="2.5"><output id="to"></output></div>
+    <div class="ctl" id="lrow" style="display:none"><label for="ln">Lens</label><input type="range" id="ln" min="0" max="20" step="0.25" value="0"><output id="lo"></output></div>
+    <div class="btns"><button class="btn go" id="run">Run the push-up test</button><button class="btn" id="rst">Reset</button></div>
+
+    <div class="view"><div class="lab2">PATIENT VIEW<br>(near print)</div><div class="chart" id="chart">E F P T</div></div>
+
+    <div class="res" id="res">Press <b>Run the push-up test</b>. The target moves toward the eye until it first blurs. That distance is the near point.</div>
+
+    <div class="f"><b>Push-up:</b> amplitude (D) = 100 ÷ near point (cm)<br><b>Minus lens (target at 40 cm):</b> amplitude = 2.50 + last clear minus lens<br>
+    <b>Min</b> = 15 − 0.25 × age<br><b>Average</b> = 18.5 − 0.30 × age<br><b>Max</b> = 25 − 0.40 × age<br>
+    Age from amplitude: <b>avg</b> = (18.5 − A) ÷ 0.30 · <b>range</b> = (15 − A) ÷ 0.25 to (25 − A) ÷ 0.40</div>
+  </div>
+
+  <div class="panel">
+    <div class="title">Amplitude vs age</div>
+    <div class="dia"><svg viewBox="0 0 600 270" role="img" aria-label="Chart of amplitude of accommodation against age with minimum, average and maximum curves"><g id="plot"></g></svg></div>
+  </div>
+
+  <div class="panel">
+    <div class="notes">
+      <p><b class="n1">1. The lens stiffens with age:</b> it can't thicken as much, so the near point moves farther away. This is presbyopia.</p>
+      <p><b class="n2">2. Two tests, same answer:</b> push-up moves the target in until it blurs (amplitude = 100 ÷ near point in cm). Minus lens keeps the target at 40 cm and adds minus lenses until it blurs (amplitude = 2.50 + the last clear lens).</p>
+      <p><b class="n3">3. Amplitude points to an age range:</b> the Hofstetter formulas turn amplitude into an estimate, mainly useful to check that focusing fits the patient's stated age.</p>
+    </div>
+    <p class="fine">Teaching model using Hofstetter's average, minimum and maximum amplitude formulas, so results are population estimates with wide scatter, not exact ages. Test the eye with its distance correction on. Estimates become unreliable above about 55 to 60, when little accommodation is left. Pupil size, target, refractive error, health and medicines also affect real measurements. Not for diagnosis.</p>
+  </div>
+
+  <div class="credit">
+    <svg viewBox="0 0 24 24" aria-label="LinkedIn"><rect width="24" height="24" rx="4" fill="#0A66C2"/><path fill="#fff" d="M5.2 9.4h2.9V19H5.2zM6.65 4.9a1.7 1.7 0 110 3.4 1.7 1.7 0 010-3.4zM10 9.4h2.8v1.3c.4-.8 1.4-1.5 2.9-1.5 3 0 3.6 2 3.6 4.5V19h-2.9v-4.6c0-1.1 0-2.5-1.5-2.5s-1.8 1.2-1.8 2.4V19H10z"/></svg>
+    <div class="who"><span>Sayuuti Muhammad</span><small>Optometry Student | AI &amp; HealthTech</small></div>
+  </div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)},ab='avg',anim=0,meas=null,meth='pu',Xl=392,Xr=580,Fr=188;
+var H={min:function(a){return 15-0.25*a},avg:function(a){return 18.5-0.3*a},max:function(a){return 25-0.4*a}};
+function amp(){return Math.max(0,H[ab]($('age').value*1))}
+function xt(cm){return 345-95*Math.log(cm/3)}
+function X(a){return 50+(a-8)*(520/62)}
+function Y(A){return 230-A*(210/22)}
+function render(){
+ var age=+$('age').value,A=amp(),ml=meth==='ml',L=ml?+$('ln').value:0,D=ml?2.5+L:+$('tg').value,cm=ml?40:100/D,acc=Math.min(D,A),def=Math.max(0,D-A),h='',blur=def>0.25;
+ var Ft=Fr/(1-def/25),x=xt(cm);
+ /* ruler */
+ h+='<line x1="'+xt(100)+'" y1="236" x2="'+xt(4)+'" y2="236" stroke="#4a6099" stroke-width="2"/>';
+ [100,50,30,20,10,5].forEach(function(c){h+='<line x1="'+xt(c)+'" y1="231" x2="'+xt(c)+'" y2="241" stroke="#4a6099"/><text class="lab" x="'+xt(c)+'" y="256" text-anchor="middle">'+c+'</text>'});
+ h+='<text class="lab" x="12" y="266">cm from eye (log scale)</text>';
+ /* lens + ciliary muscle */
+ var rx=5+7*(acc/22),cr=6+4*(acc/22);
+ h+='<ellipse cx="'+Xl+'" cy="140" rx="'+rx+'" ry="26" fill="#b892ff" fill-opacity=".35" stroke="#b892ff" stroke-width="2.5"/>';
+ [-1,1].forEach(function(s){h+='<line x1="'+Xl+'" y1="'+(140+s*25)+'" x2="'+Xl+'" y2="'+(140+s*38)+'" stroke="#7f93bd" stroke-dasharray="2 3"/><circle cx="'+Xl+'" cy="'+(140+s*45)+'" r="'+cr+'" fill="#f5a623" fill-opacity=".3" stroke="#f5a623" stroke-width="2"/>'});
+ h+='<text class="lab" x="'+Xl+'" y="82" text-anchor="middle" style="fill:#b892ff">LENS</text>';
+ /* rays */
+ var py=[-38,38],col=blur?'#ff7a90':'#00d1f0';
+ py.forEach(function(d){
+  h+='<path class="flow" d="M'+(x+6)+' 140 '+(ml?'L330 '+(140+d*(330-x)/(Xl-x)*0.8)+' ':'')+'L'+Xl+' '+(140+d)+' L'+Xr+' '+(140+d*(1-(Xr-Xl)/Ft))+'" stroke="'+col+'" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  if(Ft>Fr+2)h+='<path d="M'+Xr+' '+(140+d*(1-(Xr-Xl)/Ft))+' L'+(Xl+Ft)+' 140" stroke="'+col+'" stroke-opacity=".4" stroke-dasharray="3 5" fill="none"/>';
+ });
+ var sp=(1-Fr/Ft)*38;
+ h+='<line x1="'+Xr+'" y1="'+(140-Math.abs(sp)-3)+'" x2="'+Xr+'" y2="'+(140+Math.abs(sp)+3)+'" stroke="'+(blur?'#ff7a90':'#00d1f0')+'" stroke-width="7" stroke-linecap="round"/>';
+ if(ml){h+='<path d="M321 98 L339 98 Q331 140 339 182 L321 182 Q329 140 321 98Z" fill="#b892ff" fill-opacity="'+(L>0?0.3:0.08)+'" stroke="#b892ff" stroke-width="3"/><text class="lab" x="330" y="90" text-anchor="middle" style="fill:#b892ff">'+(L>0?'−'+L.toFixed(2)+' D':'NO LENS')+'</text>'}
+ /* target card */
+ h+='<rect x="'+(x-5)+'" y="112" width="10" height="56" rx="2" fill="#fff"/><text x="'+x+'" y="104" text-anchor="middle" class="lab" style="fill:#fff">TARGET</text>';
+ $('scene').innerHTML=h;
+
+ $('ao').textContent=age+' yrs';
+ $('to').textContent=cm.toFixed(cm<10?1:0)+' cm · '+D.toFixed(1)+' D';$('lo').textContent='−'+L.toFixed(2)+' D';$('trow').style.display=ml?'none':'flex';$('lrow').style.display=ml?'flex':'none';$('ttl').textContent=ml?'Test 2 · minus lens to blur':'Test 1 · push-up to blur';$('run').textContent=ml?'Run the minus-lens test':'Run the push-up test';
+ $('chips').innerHTML='<span>Age <b>'+age+'</b></span><span>Ability <b>'+({min:'low',avg:'average',max:'high'})[ab]+'</b></span><span>Lens effort <b>'+acc.toFixed(1)+' D</b></span>';
+ var st=$('st');st.className='status'+(blur?'':' ok');
+ st.textContent=ml?(blur?'BLURRED: the minus lens now demands more than the eye can give':'CLEAR: the eye adds '+D.toFixed(2)+' D of focus through a −'+L.toFixed(2)+' D lens'):(blur?'BLURRED: target is closer than the near point':'CLEAR: lens thickens to focus at '+cm.toFixed(cm<10?1:0)+' cm');
+ $('chart').style.filter='blur('+Math.min(def*1.4,14).toFixed(1)+'px)';
+
+ /* chart */
+ var p='';
+ for(var g=0;g<=20;g+=5)p+='<line x1="50" y1="'+Y(g)+'" x2="570" y2="'+Y(g)+'" stroke="#16264d"/><text class="lab" x="42" y="'+(Y(g)+3)+'" text-anchor="end">'+g+'</text>';
+ for(var a=10;a<=70;a+=10)p+='<text class="lab" x="'+X(a)+'" y="248" text-anchor="middle">'+a+'</text>';
+ p+='<text class="lab" x="310" y="266" text-anchor="middle">AGE (years)</text><text class="lab" x="8" y="14">AMPLITUDE (D)</text>';
+ var cs={min:'#b892ff',avg:'#00d1f0',max:'#f5a623'};
+ Object.keys(H).forEach(function(k){var pts=[];for(var q=8;q<=70;q+=2)pts.push(X(q)+','+Y(Math.max(0,H[k](q))));p+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+cs[k]+'" stroke-width="2.5"/>'});
+ p+='<text class="lab" x="'+X(9)+'" y="'+(Y(H.max(9))-6)+'" style="fill:#f5a623">MAX</text><text class="lab" x="'+X(9)+'" y="'+(Y(H.avg(9))-6)+'" style="fill:#00d1f0">AVG</text><text class="lab" x="'+X(9)+'" y="'+(Y(H.min(9))+14)+'" style="fill:#b892ff">MIN</text>';
+ p+='<circle cx="'+X(age)+'" cy="'+Y(A)+'" r="6" fill="#fff"/><text class="lab" x="'+X(age)+'" y="'+(Y(A)-10)+'" text-anchor="middle" style="fill:#fff">PATIENT</text>';
+ if(meas&&meas.A>=1){
+  var Am=meas.A,lo=Math.max(8,(15-Am)/0.25),hi=Math.min(70,(25-Am)/0.4),av=(18.5-Am)/0.3;
+  p+='<line x1="50" y1="'+Y(Am)+'" x2="570" y2="'+Y(Am)+'" stroke="#fff" stroke-dasharray="4 5" stroke-opacity=".7"/>';
+  p+='<rect x="'+X(lo)+'" y="226" width="'+Math.max(2,X(hi)-X(lo))+'" height="8" fill="#f5a623" fill-opacity=".85"/>';
+  p+='<line x1="'+X(av)+'" y1="'+Y(Am)+'" x2="'+X(av)+'" y2="230" stroke="#00d1f0" stroke-width="2"/>';
+ }
+ $('plot').innerHTML=p;
+}
+function stop(){cancelAnimationFrame(anim)}
+function resultML(L,low){
+ var age=+$('age').value;
+ if(low){meas=null;$('res').innerHTML='Print is already blurred at 40 cm with no lens, so amplitude is below <b>2.5 D</b>. Use the push-up test to measure a low amplitude.';render();return}
+ var clear=Math.floor(L/0.25+1e-9)*0.25,Am=2.5+clear;meas={A:Am};$('ln').value=clear+0.25;
+ var lo=(15-Am)/0.25,hi=(25-Am)/0.4,av=(18.5-Am)/0.3,rng=lo<8?'under '+Math.round(hi):Math.round(lo)+' to '+Math.round(hi);
+ $('res').innerHTML='First sustained blur at <b>−'+(clear+0.25).toFixed(2)+' D</b>, last clear lens <b>−'+clear.toFixed(2)+' D</b><br>Amplitude = 2.50 + '+clear.toFixed(2)+' = <b>'+Am.toFixed(2)+' D</b><br>Average formula: (18.5 − '+Am.toFixed(2)+') ÷ 0.30 = <b>'+Math.round(av)+'</b> yrs<br>Plausible range: <b>'+rng+'</b> yrs<span class="big">Estimated age ≈ '+Math.round(av)+' (range '+rng+') · true age '+age+'</span>';
+ render();
+}
+function runML(){
+ stop();meas=null;var A=amp(),L=0,last=null;$('ln').value=0;$('res').textContent='Adding minus lenses at 40 cm…';render();
+ if(A<2.5){resultML(0,true);return}
+ function tick(t){
+  if(last===null)last=t;var dt=Math.min((t-last)/1000,.05);last=t;
+  L+=1.5*dt;
+  if(2.5+L>=A){resultML(A-2.5,false);return}
+  $('ln').value=L;render();anim=requestAnimationFrame(tick);
+ }
+ anim=requestAnimationFrame(tick);
+}
+function fmt(c){return c<10?c.toFixed(1):c.toFixed(0)}
+function result(){
+ var age=+$('age').value,A=amp();
+ if(A<1){meas={A:A};$('res').innerHTML='Target is blurred even at <b>100 cm</b>: amplitude is below <b>1 D</b>, so almost no accommodation is left. Age can\'t be estimated this way, but it fits a presbyope.';render();return}
+ var cs=Math.round(100/A*2)/2,Am=100/cs;meas={A:Am};
+ var lo=(15-Am)/0.25,hi=(25-Am)/0.4,av=(18.5-Am)/0.3;
+ var rng=lo<8?'under '+Math.round(hi):Math.round(lo)+' to '+Math.round(hi);
+ $('res').innerHTML='Near point: <b>'+fmt(cs)+' cm</b><br>Amplitude = 100 ÷ '+fmt(cs)+' = <b>'+Am.toFixed(2)+' D</b><br>Average formula: (18.5 − '+Am.toFixed(2)+') ÷ 0.30 = <b>'+Math.round(av)+'</b> yrs<br>Plausible range: <b>'+rng+'</b> yrs'+
+  '<span class="big">Estimated age ≈ '+Math.round(av)+' (range '+rng+') · true age '+age+'</span>'+(Am<2?'<br>Low amplitude: estimate is rough.':'');
+ render();
+}
+function run(){
+ if(meth==='ml'){runML();return}
+ stop();meas=null;var A=amp(),D=1,last=null;$('tg').value=1;$('res').textContent='Moving the target toward the eye…';render();
+ if(A<1){result();return}
+ function tick(t){
+  if(last===null)last=t;var dt=Math.min((t-last)/1000,.05);last=t;
+  D+=3*dt;
+  if(D>=A){D=A;$('tg').value=Math.min(25,D);render();result();return}
+  $('tg').value=D;render();anim=requestAnimationFrame(tick);
+ }
+ anim=requestAnimationFrame(tick);
+}
+$('age').addEventListener('input',function(){stop();meas=null;$('res').innerHTML='Press <b>Run the push-up test</b>.';render()});
+$('tg').addEventListener('input',function(){stop();render()});
+$('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;stop();ab=b.dataset.k;meas=null;$('res').innerHTML='Press <b>Run the push-up test</b>.';
+ [].forEach.call(document.querySelectorAll('#seg button'),function(x){x.classList.toggle('on',x===b)});render()});
+$('run').addEventListener('click',run);
+$('ln').addEventListener('input',function(){stop();render()});
+$('meth').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;stop();meth=b.dataset.m;meas=null;$('ln').value=0;$('tg').value=2.5;$('res').innerHTML='Press the run button.';[].forEach.call(document.querySelectorAll('#meth button'),function(x){x.classList.toggle('on',x===b)});render()});
+$('rst').addEventListener('click',function(){stop();meas=null;$('ln').value=0;$('tg').value=2.5;$('res').innerHTML='Press <b>Run the push-up test</b>.';render()});
+render();
+</script>
+</body>
+</html>
